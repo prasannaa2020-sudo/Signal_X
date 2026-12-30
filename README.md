@@ -5,8 +5,6 @@
 
 ![The dashboard replaying a mission](docs/images/preview.gif)
 
-**[Watch the demo video (95 seconds)](docs/demo.mp4)** · **[Read the 4-page overview (PDF)](docs/LEO-SAR-overview.pdf)** · **[Run it yourself](#run-it)**
-
 > All data in this project is simulated. No live beacon, satellite or distress traffic is involved.
 
 ## The problem

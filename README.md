@@ -1,4 +1,4 @@
-# Signal_X[README_Beacon.md](https://github.com/user-attachments/files/37020657/README_Beacon.md)
+# Signal_X
 # LEO Search & Rescue
 
 **Finds a drifting vessel when GPS fails, and predicts where rescuers should search next.**

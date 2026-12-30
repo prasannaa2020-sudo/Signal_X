@@ -3,9 +3,7 @@
 
 **Finds a drifting vessel when GPS fails, and predicts where rescuers should search next.**
 
-![The dashboard replaying a mission](docs/images/preview.gif)
-
-> All data in this project is simulated. No live beacon, satellite or distress traffic is involved.
+All data in this project is simulated. No live beacon, satellite or distress traffic is involved.
 
 ## The problem
 

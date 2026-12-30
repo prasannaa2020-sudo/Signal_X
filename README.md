@@ -26,22 +26,22 @@ This project simulates a beacon adrift in the Bay of Bengal, off Chennai, and wo
 
 **During a GPS blackout**, the blue circle shows the position uncertainty growing. The red cross is a false GPS fix that the filter rejected.
 
-![GPS blackout](docs/images/blackout.png)
+![GPS blackout]
 
 <details>
 <summary>More screenshots</summary>
 
 **Mission**
-![Mission view](docs/images/mission.png)
+![Mission view]
 
 **Accuracy**
-![Accuracy view](docs/images/accuracy.png)
+![Accuracy view]
 
 **Satellite pass**
-![Satellite pass view](docs/images/satellite-pass.png)
+![Satellite pass view]
 
 **Packets**
-![Packets view](docs/images/packets.png)
+![Packets view]
 
 </details>
 

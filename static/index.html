@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEO Search &amp; Rescue</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c2187a'/%3E%3Cpath d='M16 4l4 12-4 12-4-12z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>LEO Search &amp; Rescue</h1>
+  <nav role="tablist" aria-label="Views">
+    <button role="tab" id="tab-mission" aria-controls="view-mission" aria-selected="true">Mission</button>
+    <button role="tab" id="tab-accuracy" aria-controls="view-accuracy" aria-selected="false">Accuracy</button>
+    <button role="tab" id="tab-pass" aria-controls="view-pass" aria-selected="false">Satellite pass</button>
+    <button role="tab" id="tab-data" aria-controls="view-data" aria-selected="false">Packets</button>
+  </nav>
+  <span class="tag">Simulated data</span>
+</header>
+
+<form class="filters" id="filters">
+  <label>Scenario <select id="f-scenario"></select></label>
+  <label>Drifting object <select id="f-object"></select></label>
+  <label>Forecast <select id="f-hours">
+    <option value="1">1 hour</option><option value="2">2 hours</option>
+    <option value="4" selected>4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option></select></label>
+  <details class="pop" id="tuning">
+    <summary>Filter settings</summary>
+    <div class="pop-body">
+      <label>Motion model <select id="f-model"><option value="cv">Constant velocity</option><option value="rw">Random walk</option></select></label>
+      <label>Process noise <input id="f-q" type="number" min="0.001" max="1" step="any" value="0.004"></label>
+      <label>GPS range error (m) <input id="f-uere" type="number" min="1" max="20" step="any" value="5"></label>
+      <label>Uncertainty multiplier <input id="f-inflate" type="number" min="1" max="5" step="any" value="2"></label>
+      <label>Bad-fix threshold <input id="f-gate" type="number" min="0" max="50" step="any" value="13.8"></label>
+      <div class="row"><button type="submit" class="primary">Apply</button><button type="button" id="f-reset">Reset</button></div>
+    </div>
+  </details>
+  <details class="pop" id="exports">
+    <summary>Export</summary>
+    <div class="pop-body links">
+      <a id="x-csv" download>Telemetry (CSV)</a><a id="x-nmea" download>GPS sentences (NMEA)</a><a id="x-json" download>Full mission (JSON)</a>
+    </div>
+  </details>
+  <span id="status" role="status"></span>
+</form>
+
+<main>
+<section id="view-mission" role="tabpanel" aria-labelledby="tab-mission">
+  <div class="chart-sheet">
+    <canvas id="map" tabindex="0" role="img" aria-label="Map of the vessel track and forecast search area"></canvas>
+    <div class="map-tools" id="map-tools">
+      <div class="seg" role="group" aria-label="Map view"><button id="fit-track" aria-pressed="false">Track</button><button id="fit-search" aria-pressed="true">Search area</button></div>
+      <div class="seg" role="group" aria-label="Zoom"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">&minus;</button></div>
+      <details class="pop"><summary>Layers</summary><div class="pop-body" id="layers"></div></details>
+    </div>
+    <div class="legend map-legend" id="map-legend"></div>
+    <div class="horizons"><span>Search area after</span><div class="seg" role="group" aria-label="Forecast time" id="horizons"></div></div>
+  </div>
+  <aside id="now" aria-label="Beacon at the selected time"></aside>
+  <div class="timeline" id="timeline">
+    <button id="play" class="primary" aria-label="Play">Play</button>
+    <select id="speed" aria-label="Playback speed"><option value="30">30&times;</option><option value="60" selected>60&times;</option><option value="180">180&times;</option><option value="600">600&times;</option></select>
+    <div class="track"><div class="bands" id="bands"></div><input id="scrub" type="range" min="0" step="1" value="0" aria-label="Mission time"><div class="marks" id="marks"></div></div>
+    <output id="clock"></output>
+  </div>
+</section>
+
+<section id="view-accuracy" role="tabpanel" aria-labelledby="tab-accuracy" hidden>
+  <div class="facts" id="acc-facts"></div>
+  <div class="grid2">
+    <figure id="c-error"></figure><figure id="c-area"></figure>
+    <figure id="c-drift"></figure><figure id="c-batt"></figure>
+  </div>
+  <h2>All scenarios with these settings</h2>
+  <div class="scroll"><table id="compare"></table></div>
+</section>
+
+<section id="view-pass" role="tabpanel" aria-labelledby="tab-pass" hidden>
+  <form class="filters inner" id="pass-form">
+    <label>Highest point of pass <span class="range"><input id="p-elev" type="range" min="15" max="86" value="60"><output id="p-elev-out">60°</output></span></label>
+    <label>Carrier (MHz) <input id="p-carrier" type="number" min="400" max="920" step="any" value="866"></label>
+    <label>Crystal error (ppm) <input id="p-ppm" type="number" min="-15" max="15" step="any" value="4.2"></label>
+    <label>Trials <input id="p-trials" type="number" min="30" max="200" step="1" value="100"></label>
+    <button type="submit" class="primary">Run pass</button>
+    <span id="p-status" role="status"></span>
+  </form>
+  <div class="facts" id="pass-facts"></div>
+  <div class="grid2">
+    <figure id="c-curve"></figure><figure id="c-elev"></figure>
+    <figure id="c-scatter"></figure>
+  </div>
+</section>
+
+<section id="view-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+  <div class="data-bar">
+    <label>Show <select id="d-filter"><option value="all">All packets</option><option value="dark">Without GPS</option><option value="bad">Rejected fixes</option><option value="crc">Failed checksum</option></select></label>
+    <span id="d-count"></span>
+  </div>
+  <div class="data-split">
+    <div class="scroll" id="packet-scroll"><table id="packets"></table></div>
+    <div class="nmea"><h2>GPS sentences</h2><p id="nmea-title"></p><pre id="nmea"></pre></div>
+  </div>
+</section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<div id="stopped" hidden><p><strong>The dashboard program has stopped.</strong> Close this window and open LEO SAR Dashboard again.</p></div>
+<script src="app.js"></script>
+</body>
+</html>
